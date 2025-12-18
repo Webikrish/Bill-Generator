@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotel Bill Generator | Professional Invoice System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Arial', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e3e9f7 100%);
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 25px;
+            background: linear-gradient(to right, #1a237e, #0d47a1);
+            color: white;
+            border-radius: 12px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15);
+            border-bottom: 5px solid #ff9800;
+        }
+
+        header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        header p {
+            font-size: 1.2rem;
+            opacity: 0.95;
+            font-style: italic;
+        }
+
+        .main-content {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .input-section {
+            flex: 1;
+            min-width: 320px;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e0e0e0;
+        }
+
+        .preview-section {
+            flex: 1.5;
+            min-width: 450px;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #e0e0e0;
+        }
+
+        .section-title {
+            font-size: 1.6rem;
+            color: #1a237e;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 3px solid #ff9800;
+            position: relative;
+        }
+
+        .section-title i {
+            margin-right: 10px;
+            color: #ff9800;
+        }
+
+        .form-group {
+            margin-bottom: 22px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #1a237e;
+            font-size: 1rem;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s;
+            background: #f9f9f9;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: #1a237e;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(26, 35, 126, 0.1);
+            background: white;
+        }
+
+        .hotel-logo-container {
+            text-align: center;
+            margin-bottom: 25px;
+            padding: 15px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 10px;
+        }
+
+        .logo-preview {
+            width: 160px;
+            height: 160px;
+            border: 3px dashed #1a237e;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 15px;
+            overflow: hidden;
+            background: white;
+            transition: all 0.3s;
+        }
+
+        .logo-preview:hover {
+            border-color: #ff9800;
+            transform: scale(1.02);
+        }
+
+        .logo-preview img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .logo-placeholder {
+            color: #666;
+            font-size: 1rem;
+        }
+
+        .logo-placeholder i {
+            font-size: 3.5rem;
+            color: #1a237e;
+            margin-bottom: 10px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 15px 28px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(to right, #1a237e, #283593);
+            color: white;
+            box-shadow: 0 4px 8px rgba(26, 35, 126, 0.3);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(to right, #f5f5f5, #e8e8e8);
+            color: #333;
+            border: 1px solid #ddd;
+        }
+
+        .btn-success {
+            background: linear-gradient(to right, #388e3c, #4caf50);
+            color: white;
+            box-shadow: 0 4px 8px rgba(56, 142, 60, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(to right, #0d47a1, #1a237e);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(26, 35, 126, 0.4);
+        }
+
+        .btn-secondary:hover {
+            background: linear-gradient(to right, #e8e8e8, #dcdcdc);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-success:hover {
+            background: linear-gradient(to right, #2e7d32, #388e3c);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 12px rgba(56, 142, 60, 0.4);
+        }
+
+        .services-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin-top: 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .services-table th {
+            background: linear-gradient(to right, #1a237e, #283593);
+            color: white;
+            padding: 16px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 1.05rem;
+        }
+
+        .services-table td {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+            background: white;
+        }
+
+        .services-table tr:hover td {
+            background-color: #f0f4ff;
+        }
+
+        .service-controls {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .bill-preview {
+            flex-grow: 1;
+            background: linear-gradient(135deg, #f8f9ff 0%, #f0f3ff 100%);
+            padding: 35px;
+            border-radius: 12px;
+            overflow-y: auto;
+            border: 2px solid #e0e7ff;
+        }
+
+        .bill-header {
+            text-align: center;
+            margin-bottom: 35px;
+            padding-bottom: 25px;
+            border-bottom: 4px solid #1a237e;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .bill-logo {
+            max-height: 90px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            padding: 10px;
+            background: white;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .hotel-name {
+            font-size: 2.2rem;
+            color: #1a237e;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .hotel-tagline {
+            color: #ff9800;
+            font-style: italic;
+            font-size: 1.1rem;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .hotel-address {
+            color: #555;
+            margin-bottom: 10px;
+            font-size: 1.05rem;
+        }
+
+        .hotel-contact {
+            color: #666;
+            font-size: 1rem;
+            background: #f5f5f5;
+            padding: 10px;
+            border-radius: 6px;
+            display: inline-block;
+            margin-top: 10px;
+        }
+
+        .bill-details {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 35px;
+            gap: 30px;
+        }
+
+        .bill-info, .customer-info {
+            flex: 1;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e0e0e0;
+        }
+
+        .bill-info h3, .customer-info h3 {
+            color: #1a237e;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #ff9800;
+            font-size: 1.4rem;
+        }
+
+        .bill-items {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin-bottom: 30px;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .bill-items th {
+            background: linear-gradient(to right, #1a237e, #283593);
+            color: white;
+            padding: 18px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .bill-items td {
+            padding: 18px;
+            border-bottom: 1px solid #eee;
+            font-size: 1.05rem;
+        }
+
+        .bill-items tbody tr:nth-child(even) {
+            background-color: #f8f9ff;
+        }
+
+        .bill-items tbody tr:hover {
+            background-color: #e8efff;
+        }
+
+        .bill-summary {
+            margin-left: auto;
+            width: 350px;
+            border: 2px solid #1a237e;
+            border-radius: 12px;
+            padding: 25px;
+            background: white;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            padding-bottom: 12px;
+            border-bottom: 1px dashed #ddd;
+            font-size: 1.1rem;
+        }
+
+        .total-row {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #1a237e;
+            border-top: 3px solid #1a237e;
+            padding-top: 15px;
+            margin-top: 15px;
+            background: linear-gradient(135deg, #f0f4ff 0%, #e8edff 100%);
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 0;
+            border-bottom: none;
+        }
+
+        .rupee-symbol {
+            color: #388e3c;
+            font-weight: bold;
+        }
+
+        .bill-footer {
+            margin-top: 40px;
+            padding-top: 25px;
+            border-top: 2px solid #1a237e;
+            text-align: center;
+            color: #555;
+            font-size: 1rem;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+        }
+
+        .footer-note {
+            text-align: center;
+            margin-top: 40px;
+            color: #666;
+            font-size: 1rem;
+            padding: 20px;
+            background: linear-gradient(135deg, #1a237e, #0d47a1);
+            color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .notification {
+            position: fixed;
+            top: 25px;
+            right: 25px;
+            padding: 20px 30px;
+            background: linear-gradient(to right, #388e3c, #4caf50);
+            color: white;
+            border-radius: 10px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            display: none;
+            animation: slideIn 0.4s ease;
+            max-width: 350px;
+            border-left: 5px solid #ff9800;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .welcome-message {
+            background: linear-gradient(135deg, #fff8e1, #fff3e0);
+            border-left: 5px solid #ff9800;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 25px;
+            font-style: italic;
+            color: #5d4037;
+        }
+
+        @media (max-width: 992px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .input-section, .preview-section {
+                min-width: 100%;
+            }
+            
+            .bill-details {
+                flex-direction: column;
+            }
+            
+            .bill-summary {
+                width: 100%;
+                margin-left: 0;
+            }
+            
+            header h1 {
+                font-size: 2.2rem;
+            }
+            
+            .btn {
+                min-width: 150px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .button-group {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+            
+            .service-controls {
+                flex-direction: column;
+            }
+        }
+
+        .gst-section {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            border: 1px dashed #1a237e;
+        }
+
+        .gst-input {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .gst-input input {
+            flex: 1;
+        }
+
+        .thank-you-note {
+            font-size: 1.2rem;
+            color: #1a237e;
+            font-weight: 600;
+            margin-top: 20px;
+            text-align: center;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-hotel"></i> Hotel Bill Generator Pro</h1>
+            <p>Create professional hotel invoices with Indian Rupees (₹) </p>
+        </header>
+
+        <div class="welcome-message">
+            <i class="fas fa-star"></i> Welcome to our Hotel Bill Generator! Create beautiful, professional invoices for your hotel guests. 
+            The bill will automatically calculate all charges with Indian Rupees (₹) and can be downloaded as PDF.
+        </div>
+
+        <div class="main-content">
+            <!-- Input Section -->
+            <div class="input-section">
+                <h2 class="section-title"><i class="fas fa-edit"></i> Bill Details</h2>
+                
+                <div class="form-group hotel-logo-container">
+                    <label for="logoUpload"><i class="fas fa-camera"></i> Hotel Logo</label>
+                    <div class="logo-preview" id="logoPreview">
+                        <div class="logo-placeholder">
+                            <i class="fas fa-hotel fa-3x"></i>
+                            <p>Upload Hotel Logo</p>
+                            <p>(JPEG, PNG, GIF)</p>
+                        </div>
+                    </div>
+                    <input type="file" id="logoUpload" accept="image/*">
+                </div>
+
+                <div class="form-group">
+                    <label for="hotelName"><i class="fas fa-building"></i> Hotel Name</label>
+                    <input type="text" id="hotelName" value="Taj Mahal Palace Hotel" placeholder="Enter hotel name">
+                </div>
+
+                <div class="form-group">
+                    <label for="hotelTagline"><i class="fas fa-quote-left"></i> Hotel Tagline</label>
+                    <input type="text" id="hotelTagline" value="Experience Royal Hospitality & Luxury" placeholder="Enter hotel tagline">
+                </div>
+
+                <div class="form-group">
+                    <label for="hotelAddress"><i class="fas fa-map-marker-alt"></i> Hotel Address</label>
+                    <textarea id="hotelAddress" rows="3" placeholder="Enter hotel address">Apollo Bunder, Mumbai, Maharashtra 400001, India</textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="hotelContact"><i class="fas fa-phone-alt"></i> Contact Information</label>
+                    <input type="text" id="hotelContact" value="📞 +91-22-6665-3366 | ✉️ reservations@tajhotels.com | 🌐 www.tajhotels.com" placeholder="Enter contact details">
+                </div>
+
+                <div class="form-group">
+                    <label for="billNo"><i class="fas fa-file-invoice"></i> Bill Number</label>
+                    <input type="text" id="billNo" value="INV-2024-00127" placeholder="Enter bill number">
+                </div>
+
+                <div class="form-group">
+                    <label for="billDate"><i class="fas fa-calendar-alt"></i> Bill Date</label>
+                    <input type="date" id="billDate" value="2024-10-15">
+                </div>
+
+                <div class="form-group">
+                    <label for="customerName"><i class="fas fa-user"></i> Customer Name</label>
+                    <input type="text" id="customerName" value="Mr. Rajesh Kumar Sharma" placeholder="Enter customer name">
+                </div>
+
+                <div class="form-group">
+                    <label for="customerAddress"><i class="fas fa-home"></i> Customer Address</label>
+                    <textarea id="customerAddress" rows="2" placeholder="Enter customer address">201, Royal Apartments, Bandra West, Mumbai - 400050</textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="checkIn"><i class="fas fa-sign-in-alt"></i> Check-in Date</label>
+                    <input type="date" id="checkIn" value="2024-10-10">
+                </div>
+
+                <div class="form-group">
+                    <label for="checkOut"><i class="fas fa-sign-out-alt"></i> Check-out Date</label>
+                    <input type="date" id="checkOut" value="2024-10-15">
+                </div>
+
+                <h3 class="section-title"><i class="fas fa-concierge-bell"></i> Services & Charges (₹)</h3>
+                
+                <table class="services-table">
+                    <thead>
+                        <tr>
+                            <th>Description</th>
+                            <th>Quantity</th>
+                            <th>Rate (₹)</th>
+                            <th>Amount (₹)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="servicesTable">
+                        <tr>
+                            <td><input type="text" class="service-desc" value="Deluxe Room (5 nights)" placeholder="Service description"></td>
+                            <td><input type="number" class="service-qty" value="5" min="1"></td>
+                            <td><input type="number" class="service-rate" value="8500" step="1" min="0"></td>
+                            <td class="service-amount">42,500.00</td>
+                        </tr>
+                        <tr>
+                            <td><input type="text" class="service-desc" value="Breakfast Buffet" placeholder="Service description"></td>
+                            <td><input type="number" class="service-qty" value="5" min="1"></td>
+                            <td><input type="number" class="service-rate" value="1200" step="1" min="0"></td>
+                            <td class="service-amount">6,000.00</td>
+                        </tr>
+                        <tr>
+                            <td><input type="text" class="service-desc" value="Spa & Wellness Service" placeholder="Service description"></td>
+                            <td><input type="number" class="service-qty" value="2" min="1"></td>
+                            <td><input type="number" class="service-rate" value="3500" step="1" min="0"></td>
+                            <td class="service-amount">7,000.00</td>
+                        </tr>
+                        <tr>
+                            <td><input type="text" class="service-desc" value="Laundry & Dry Cleaning" placeholder="Service description"></td>
+                            <td><input type="number" class="service-qty" value="1" min="1"></td>
+                            <td><input type="number" class="service-rate" value="1500" step="1" min="0"></td>
+                            <td class="service-amount">1,500.00</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="service-controls">
+                    <button class="btn btn-success" id="addService"><i class="fas fa-plus-circle"></i> Add Service</button>
+                    <button class="btn btn-secondary" id="removeService"><i class="fas fa-minus-circle"></i> Remove Last</button>
+                </div>
+
+                <div class="gst-section">
+                    <label for="gstNumber"><i class="fas fa-file-invoice-dollar"></i> GST Number (Optional)</label>
+                    <input type="text" id="gstNumber" value="27AABCU9603R1Z2" placeholder="Enter GST Number">
+                    
+                    <div class="gst-input">
+                        <div style="flex: 1">
+                            <label for="cgst">CGST (%)</label>
+                            <input type="number" id="cgst" value="9" step="0.1" min="0">
+                        </div>
+                        <div style="flex: 1">
+                            <label for="sgst">SGST (%)</label>
+                            <input type="number" id="sgst" value="9" step="0.1" min="0">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="discount"><i class="fas fa-tag"></i> Discount (₹)</label>
+                    <input type="number" id="discount" value="2000" step="1" min="0">
+                </div>
+
+                <div class="thank-you-note">
+                    <i class="fas fa-heart"></i> (Thank You, Come Again!)
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-primary" id="updateBill"><i class="fas fa-sync-alt"></i> Update Bill</button>
+                    <button class="btn btn-primary" id="generatePDF"><i class="fas fa-file-pdf"></i> Download PDF</button>
+                    <button class="btn btn-success" id="printBill"><i class="fas fa-print"></i> Print Bill</button>
+                    <button class="btn btn-secondary" id="resetForm"><i class="fas fa-redo"></i> Reset Form</button>
+                </div>
+            </div>
+
+            <!-- Preview Section -->
+            <div class="preview-section">
+                <h2 class="section-title"><i class="fas fa-eye"></i> Bill Preview</h2>
+                
+                <div class="bill-preview" id="billPreview">
+                    <div class="bill-header" id="billHeader">
+                        <img src="" alt="Hotel Logo" class="bill-logo" id="billLogo" style="display: none;">
+                        <h1 class="hotel-name" id="previewHotelName">Taj Mahal Palace Hotel</h1>
+                        <p class="hotel-tagline" id="previewHotelTagline">Experience Royal Hospitality & Luxury</p>
+                        <p class="hotel-address" id="previewHotelAddress">Apollo Bunder, Mumbai, Maharashtra 400001, India</p>
+                        <p class="hotel-contact" id="previewHotelContact">📞 +91-22-6665-3366 | ✉️ reservations@tajhotels.com | 🌐 www.tajhotels.com</p>
+                    </div>
+
+                    <div class="bill-details">
+                        <div class="bill-info">
+                            <h3><i class="fas fa-info-circle"></i> BILL INFORMATION</h3>
+                            <p><strong>Bill No:</strong> <span id="previewBillNo">INV-2024-00127</span></p>
+                            <p><strong>Bill Date:</strong> <span id="previewBillDate">October 15, 2024</span></p>
+                            <p><strong>Check-in:</strong> <span id="previewCheckIn">October 10, 2024</span></p>
+                            <p><strong>Check-out:</strong> <span id="previewCheckOut">October 15, 2024</span></p>
+                            <p><strong>Nights Stayed:</strong> <span id="previewNights">5 Nights</span></p>
+                            <p><strong>GST No:</strong> <span id="previewGST">27AABCU9603R1Z2</span></p>
+                        </div>
+                        
+                        <div class="customer-info">
+                            <h3><i class="fas fa-user-circle"></i> CUSTOMER INFORMATION</h3>
+                            <p><strong>Name:</strong> <span id="previewCustomerName">Mr. Rajesh Kumar Sharma</span></p>
+                            <p><strong>Address:</strong> <span id="previewCustomerAddress">201, Royal Apartments, Bandra West, Mumbai - 400050</span></p>
+                            <p><strong>Bill To:</strong> <span id="previewCustomerName2">Mr. Rajesh Kumar Sharma</span></p>
+                            <p><strong>Guest ID:</strong> GH-2024-127</p>
+                        </div>
+                    </div>
+
+                    <table class="bill-items">
+                        <thead>
+                            <tr>
+                                <th>Description</th>
+                                <th>Quantity</th>
+                                <th>Rate (₹)</th>
+                                <th>Amount (₹)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="previewServices">
+                            <!-- Services will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+
+                    <div class="bill-summary">
+                        <div class="summary-row">
+                            <span>Subtotal:</span>
+                            <span id="previewSubtotal">₹57,000.00</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>CGST (<span id="previewCGSTRate">9</span>%):</span>
+                            <span id="previewCGST">₹5,130.00</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>SGST (<span id="previewSGSTRate">9</span>%):</span>
+                            <span id="previewSGST">₹5,130.00</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Discount:</span>
+                            <span id="previewDiscount">₹2,000.00</span>
+                        </div>
+                        <div class="summary-row total-row">
+                            <span><i class="fas fa-rupee-sign"></i> TOTAL AMOUNT:</span>
+                            <span id="previewTotal">₹65,260.00</span>
+                        </div>
+                        <div class="summary-row" style="border-bottom: none; padding-bottom: 0; font-style: italic; color: #666; margin-top: 15px;">
+                            <span>Amount in Words:</span>
+                            <span id="amountInWords">Sixty Five Thousand Two Hundred Sixty Rupees Only</span>
+                        </div>
+                    </div>
+
+                    <div class="bill-footer">
+                        <p><strong><i class="fas fa-heart"></i> (Thank You, Come Again!)</strong></p>
+                        <p>We are delighted to have served you! Your satisfaction is our greatest reward.</p>
+                        <p>We eagerly await the pleasure of welcoming you back for another memorable stay.</p>
+                        <p><strong>Payment Methods Accepted:</strong> Credit/Debit Card, UPI, Net Banking, Cash</p>
+                        <p style="margin-top: 15px;"><em>This is a computer-generated invoice. No signature required. Subject to Mumbai Jurisdiction.</em></p>
+                        <p style="margin-top: 10px; color: #1a237e; font-weight: 600;">
+                            <i class="fas fa-star"></i>(Always Dedicated to Your Service) <i class="fas fa-star"></i>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer-note">
+            <p><i class="fas fa-info-circle"></i> Hotel Bill Generator Pro v3.0 | Generate professional hotel invoices with Indian Rupees (₹) </p>
+        </div>
+
+        <div class="notification" id="notification">
+            <i class="fas fa-check-circle"></i> <span id="notificationText">Bill updated successfully!</span>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const logoUpload = document.getElementById('logoUpload');
+        const logoPreview = document.getElementById('logoPreview');
+        const billLogo = document.getElementById('billLogo');
+        const updateBillBtn = document.getElementById('updateBill');
+        const generatePDFBtn = document.getElementById('generatePDF');
+        const resetFormBtn = document.getElementById('resetForm');
+        const printBillBtn = document.getElementById('printBill');
+        const addServiceBtn = document.getElementById('addService');
+        const removeServiceBtn = document.getElementById('removeService');
+        const notification = document.getElementById('notification');
+        const notificationText = document.getElementById('notificationText');
+        
+        // Format date to display format
+        function formatDate(dateString) {
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            return new Date(dateString).toLocaleDateString('en-IN', options);
+        }
+        
+        // Calculate number of nights
+        function calculateNights(checkIn, checkOut) {
+            const oneDay = 24 * 60 * 60 * 1000;
+            const firstDate = new Date(checkIn);
+            const secondDate = new Date(checkOut);
+            const diffDays = Math.round(Math.abs((firstDate - secondDate) / oneDay));
+            return diffDays;
+        }
+        
+        // Format Indian Rupee with commas
+        function formatINR(amount) {
+            return '₹' + amount.toFixed(2).replace(/\d(?=(\d{3})+\.)/g, '$&,');
+        }
+        
+        // Convert number to words for Indian Rupees
+        function numberToWords(num) {
+            const a = ['', 'One ', 'Two ', 'Three ', 'Four ', 'Five ', 'Six ', 'Seven ', 'Eight ', 'Nine ', 'Ten ',
+                'Eleven ', 'Twelve ', 'Thirteen ', 'Fourteen ', 'Fifteen ', 'Sixteen ', 'Seventeen ', 'Eighteen ', 'Nineteen '];
+            const b = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+            
+            if (num === 0) return 'Zero Rupees';
+            
+            let n = ('000000000' + num).substr(-9).match(/^(\d{2})(\d{2})(\d{2})(\d{1})(\d{2})$/);
+            if (!n) return '';
+            
+            let str = '';
+            str += (n[1] != 0) ? (a[Number(n[1])] || b[n[1][0]] + ' ' + a[n[1][1]]) + 'Crore ' : '';
+            str += (n[2] != 0) ? (a[Number(n[2])] || b[n[2][0]] + ' ' + a[n[2][1]]) + 'Lakh ' : '';
+            str += (n[3] != 0) ? (a[Number(n[3])] || b[n[3][0]] + ' ' + a[n[3][1]]) + 'Thousand ' : '';
+            str += (n[4] != 0) ? (a[Number(n[4])] || b[n[4][0]] + ' ' + a[n[4][1]]) + 'Hundred ' : '';
+            str += (n[5] != 0) ? ((str != '') ? 'and ' : '') + (a[Number(n[5])] || b[n[5][0]] + ' ' + a[n[5][1]]) : '';
+            
+            return str.trim() + ' Rupees Only';
+        }
+        
+        // Calculate service amount
+        function calculateAmount(qty, rate) {
+            return (parseFloat(qty) * parseFloat(rate)).toFixed(2);
+        }
+        
+        // Calculate totals
+        function calculateTotals() {
+            let subtotal = 0;
+            
+            // Calculate from input table
+            const qtyInputs = document.querySelectorAll('.service-qty');
+            const rateInputs = document.querySelectorAll('.service-rate');
+            const amountCells = document.querySelectorAll('.service-amount');
+            
+            for (let i = 0; i < qtyInputs.length; i++) {
+                const qty = parseFloat(qtyInputs[i].value) || 0;
+                const rate = parseFloat(rateInputs[i].value) || 0;
+                const amount = qty * rate;
+                amountCells[i].textContent = formatINR(amount);
+                subtotal += amount;
+            }
+            
+            // Calculate GST and discount
+            const cgstRate = parseFloat(document.getElementById('cgst').value) || 0;
+            const sgstRate = parseFloat(document.getElementById('sgst').value) || 0;
+            const discount = parseFloat(document.getElementById('discount').value) || 0;
+            
+            const cgst = (subtotal * cgstRate) / 100;
+            const sgst = (subtotal * sgstRate) / 100;
+            const total = subtotal + cgst + sgst - discount;
+            
+            // Update preview
+            document.getElementById('previewSubtotal').textContent = formatINR(subtotal);
+            document.getElementById('previewCGSTRate').textContent = cgstRate;
+            document.getElementById('previewSGSTRate').textContent = sgstRate;
+            document.getElementById('previewCGST').textContent = formatINR(cgst);
+            document.getElementById('previewSGST').textContent = formatINR(sgst);
+            document.getElementById('previewDiscount').textContent = formatINR(discount);
+            document.getElementById('previewTotal').textContent = formatINR(total);
+            
+            // Update amount in words
+            const amountInWords = numberToWords(Math.round(total));
+            document.getElementById('amountInWords').textContent = amountInWords;
+            
+            return { subtotal, cgst, sgst, total };
+        }
+        
+        // Update bill preview
+        function updateBillPreview() {
+            // Update hotel info
+            document.getElementById('previewHotelName').textContent = document.getElementById('hotelName').value;
+            document.getElementById('previewHotelTagline').textContent = document.getElementById('hotelTagline').value;
+            document.getElementById('previewHotelAddress').textContent = document.getElementById('hotelAddress').value;
+            document.getElementById('previewHotelContact').textContent = document.getElementById('hotelContact').value;
+            
+            // Update bill info
+            document.getElementById('previewBillNo').textContent = document.getElementById('billNo').value;
+            document.getElementById('previewBillDate').textContent = formatDate(document.getElementById('billDate').value);
+            document.getElementById('previewCheckIn').textContent = formatDate(document.getElementById('checkIn').value);
+            document.getElementById('previewCheckOut').textContent = formatDate(document.getElementById('checkOut').value);
+            
+            // Calculate nights
+            const nights = calculateNights(
+                document.getElementById('checkIn').value,
+                document.getElementById('checkOut').value
+            );
+            document.getElementById('previewNights').textContent = `${nights} Nights`;
+            
+            // Update GST info
+            document.getElementById('previewGST').textContent = document.getElementById('gstNumber').value;
+            
+            // Update customer info
+            document.getElementById('previewCustomerName').textContent = document.getElementById('customerName').value;
+            document.getElementById('previewCustomerAddress').textContent = document.getElementById('customerAddress').value;
+            document.getElementById('previewCustomerName2').textContent = document.getElementById('customerName').value;
+            
+            // Update services in preview
+            const previewServices = document.getElementById('previewServices');
+            previewServices.innerHTML = '';
+            
+            const serviceRows = document.querySelectorAll('#servicesTable tr');
+            serviceRows.forEach(row => {
+                const desc = row.querySelector('.service-desc').value;
+                const qty = row.querySelector('.service-qty').value;
+                const rate = parseFloat(row.querySelector('.service-rate').value) || 0;
+                const amount = calculateAmount(qty, rate);
+                
+                const newRow = document.createElement('tr');
+                newRow.innerHTML = `
+                    <td>${desc}</td>
+                    <td>${qty}</td>
+                    <td>${formatINR(rate)}</td>
+                    <td>${formatINR(parseFloat(amount))}</td>
+                `;
+                previewServices.appendChild(newRow);
+            });
+            
+            // Calculate and update totals
+            calculateTotals();
+            
+            // Show notification
+            showNotification('Bill updated successfully!', 'success');
+        }
+        
+        // Add new service row
+        function addServiceRow() {
+            const tableBody = document.getElementById('servicesTable');
+            const newRow = document.createElement('tr');
+            newRow.innerHTML = `
+                <td><input type="text" class="service-desc" placeholder="Service description"></td>
+                <td><input type="number" class="service-qty" value="1" min="1"></td>
+                <td><input type="number" class="service-rate" value="0" step="1" min="0"></td>
+                <td class="service-amount">₹0.00</td>
+            `;
+            tableBody.appendChild(newRow);
+            
+            // Add event listeners to new inputs
+            newRow.querySelector('.service-qty').addEventListener('input', calculateTotals);
+            newRow.querySelector('.service-rate').addEventListener('input', calculateTotals);
+            
+            showNotification('New service added successfully!', 'success');
+        }
+        
+        // Remove last service row
+        function removeServiceRow() {
+            const tableBody = document.getElementById('servicesTable');
+            if (tableBody.children.length > 1) {
+                tableBody.removeChild(tableBody.lastChild);
+                calculateTotals();
+                showNotification('Service removed successfully!', 'info');
+            } else {
+                showNotification('Cannot remove the last service row!', 'error');
+            }
+        }
+        
+        // Show notification
+        function showNotification(message, type = 'success') {
+            const colors = {
+                'success': 'linear-gradient(to right, #388e3c, #4caf50)',
+                'error': 'linear-gradient(to right, #d32f2f, #f44336)',
+                'info': 'linear-gradient(to right, #1976d2, #2196f3)',
+                'warning': 'linear-gradient(to right, #f57c00, #ff9800)'
+            };
+            
+            notificationText.textContent = message;
+            notification.style.display = 'block';
+            notification.style.background = colors[type] || colors.success;
+            
+            setTimeout(() => {
+                notification.style.display = 'none';
+            }, 3500);
+        }
+        
+        // Generate PDF
+        async function generatePDF() {
+            showNotification('Generating PDF... Please wait.', 'info');
+            
+            // Use html2canvas to capture the bill preview
+            const element = document.getElementById('billPreview');
+            
+            // Temporarily adjust for PDF
+            const originalWidth = element.style.width;
+            element.style.width = '800px';
+            
+            html2canvas(element, {
+                scale: 2,
+                useCORS: true,
+                logging: false,
+                backgroundColor: '#ffffff'
+            }).then(canvas => {
+                // Restore original width
+                element.style.width = originalWidth;
+                
+                // Create PDF
+                const { jsPDF } = window.jspdf;
+                const pdf = new jsPDF('p', 'mm', 'a4');
+                
+                const imgData = canvas.toDataURL('image/png');
+                const imgWidth = 210; // A4 width in mm
+                const pageHeight = 297; // A4 height in mm
+                const imgHeight = (canvas.height * imgWidth) / canvas.width;
+                
+                let heightLeft = imgHeight;
+                let position = 0;
+                
+                pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+                heightLeft -= pageHeight;
+                
+                // Add additional pages if needed
+                while (heightLeft >= 0) {
+                    position = heightLeft - imgHeight;
+                    pdf.addPage();
+                    pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+                    heightLeft -= pageHeight;
+                }
+                
+                // Save the PDF
+                const fileName = `Hotel_Bill_${document.getElementById('billNo').value}.pdf`;
+                pdf.save(fileName);
+                
+                showNotification('PDF downloaded successfully!', 'success');
+            }).catch(error => {
+                showNotification('Error generating PDF: ' + error.message, 'error');
+            });
+        }
+        
+        // Print bill
+        function printBill() {
+            showNotification('Preparing bill for printing...', 'info');
+            
+            const printContent = document.getElementById('billPreview').innerHTML;
+            const originalContent = document.body.innerHTML;
+            
+            document.body.innerHTML = printContent;
+            window.print();
+            document.body.innerHTML = originalContent;
+            location.reload();
+            
+            showNotification('Bill printed successfully!', 'success');
+        }
+        
+        // Reset form
+        function resetForm() {
+            if (confirm('Are you sure you want to reset the form? All data will be lost.')) {
+                document.getElementById('hotelName').value = 'Taj Mahal Palace Hotel';
+                document.getElementById('hotelTagline').value = 'Experience Royal Hospitality & Luxury';
+                document.getElementById('hotelAddress').value = 'Apollo Bunder, Mumbai, Maharashtra 400001, India';
+                document.getElementById('hotelContact').value = '📞 +91-22-6665-3366 | ✉️ reservations@tajhotels.com | 🌐 www.tajhotels.com';
+                document.getElementById('billNo').value = 'INV-' + new Date().getFullYear() + '-' + Math.floor(1000 + Math.random() * 9000);
+                document.getElementById('billDate').valueAsDate = new Date();
+                document.getElementById('customerName').value = '';
+                document.getElementById('customerAddress').value = '';
+                document.getElementById('gstNumber').value = '27AABCU9603R1Z2';
+                document.getElementById('cgst').value = 9;
+                document.getElementById('sgst').value = 9;
+                
+                // Set check-in to today and check-out to tomorrow
+                const today = new Date();
+                const tomorrow = new Date();
+                tomorrow.setDate(tomorrow.getDate() + 1);
+                
+                document.getElementById('checkIn').valueAsDate = today;
+                document.getElementById('checkOut').valueAsDate = tomorrow;
+                
+                // Reset services table
+                const tableBody = document.getElementById('servicesTable');
+                tableBody.innerHTML = `
+                    <tr>
+                        <td><input type="text" class="service-desc" value="Deluxe Room" placeholder="Service description"></td>
+                        <td><input type="number" class="service-qty" value="1" min="1"></td>
+                        <td><input type="number" class="service-rate" value="8500" step="1" min="0"></td>
+                        <td class="service-amount">₹8,500.00</td>
+                    </tr>
+                `;
+                
+                // Reset discount
+                document.getElementById('discount').value = 2000;
+                
+                // Reset logo
+                logoPreview.innerHTML = `
+                    <div class="logo-placeholder">
+                        <i class="fas fa-hotel fa-3x"></i>
+                        <p>Upload Hotel Logo</p>
+                        <p>(JPEG, PNG, GIF)</p>
+                    </div>
+                `;
+                billLogo.style.display = 'none';
+                
+                // Update preview
+                updateBillPreview();
+                
+                showNotification('Form reset successfully!', 'success');
+            }
+        }
+        
+        // Event Listeners
+        logoUpload.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                if (!file.type.match('image.*')) {
+                    showNotification('Please select an image file (JPEG, PNG, GIF)', 'error');
+                    return;
+                }
+                
+                if (file.size > 5 * 1024 * 1024) { // 5MB limit
+                    showNotification('Image size should be less than 5MB', 'error');
+                    return;
+                }
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    // Update logo preview
+                    logoPreview.innerHTML = `<img src="${e.target.result}" alt="Hotel Logo">`;
+                    
+                    // Update bill logo
+                    billLogo.src = e.target.result;
+                    billLogo.style.display = 'block';
+                    
+                    showNotification('Hotel logo uploaded successfully!', 'success');
+                };
+                reader.onerror = function() {
+                    showNotification('Error reading image file', 'error');
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+        
+        updateBillBtn.addEventListener('click', updateBillPreview);
+        generatePDFBtn.addEventListener('click', generatePDF);
+        printBillBtn.addEventListener('click', printBill);
+        resetFormBtn.addEventListener('click', resetForm);
+        addServiceBtn.addEventListener('click', addServiceRow);
+        removeServiceBtn.addEventListener('click', removeServiceRow);
+        
+        // Add event listeners to service inputs for real-time calculation
+        document.addEventListener('input', function(e) {
+            if (e.target.classList.contains('service-qty') || e.target.classList.contains('service-rate') || 
+                e.target.id === 'cgst' || e.target.id === 'sgst' || e.target.id === 'discount') {
+                calculateTotals();
+            }
+        });
+        
+        // Initialize bill on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set today's date as default for bill date
+            document.getElementById('billDate').valueAsDate = new Date();
+            
+            // Set check-in to today and check-out to tomorrow
+            const today = new Date();
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            
+            document.getElementById('checkIn').valueAsDate = today;
+            document.getElementById('checkOut').valueAsDate = tomorrow;
+            
+            // Generate random bill number
+            document.getElementById('billNo').value = 'INV-' + new Date().getFullYear() + '-' + Math.floor(1000 + Math.random() * 9000);
+            
+            // Initialize calculations
+            calculateTotals();
+            updateBillPreview();
+            
+            // Add event listeners to all existing service inputs
+            document.querySelectorAll('.service-qty, .service-rate').forEach(input => {
+                input.addEventListener('input', calculateTotals);
+            });
+            
+            showNotification('Hotel Bill Generator loaded successfully! Welcome!', 'success');
+        });
+    </script>
+</body>
+</html>
